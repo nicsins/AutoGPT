@@ -1,6 +1,7 @@
 """Tests for the web fetch component."""
 
 from unittest.mock import MagicMock
+from urllib.parse import urlparse
 
 import httpx
 import pytest
@@ -217,7 +218,8 @@ class TestLinkExtraction:
         links = web_fetch_component._extract_links(html, "https://base.com")
 
         assert len(links) == 1
-        assert "real.com" in links[0]
+        extracted_url = links[0].split(" - ", 1)[0]
+        assert urlparse(extracted_url).hostname == "real.com"
 
     def test_respects_max_links(self, web_fetch_component):
         web_fetch_component.config.max_links = 3
